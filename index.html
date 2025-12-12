@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alitas & Grill - Operaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="mark small">A&G</div>
+        <div class="title">
+          <h1>Alitas & Grill</h1>
+          <span>Acceso al panel</span>
+        </div>
+      </div>
+      <p class="login-subtitle">Control de apertura, evidencias, pedidos y caja desde un solo lugar.</p>
+      <div class="login-form">
+        <label for="login-user">Usuario</label>
+        <input type="text" id="login-user" placeholder="ej: admin" autocomplete="off" pattern="[a-z0-9]+" maxlength="24">
+        <label for="login-pass">Clave</label>
+        <input type="password" id="login-pass" placeholder="****" autocomplete="off" pattern="[a-z0-9]+" maxlength="24">
+        <p class="login-meta">Demo: admin / 1234 o caja / 1122</p>
+        <button class="btn" id="login-submit">Ingresar</button>
+        <p class="error" id="login-error">Usuario o clave incorrectos</p>
+      </div>
+    </div>
+  </div>
+  <div class="loader-overlay hidden" id="loader">
+    <div class="loader">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    <p>Validando acceso...</p>
+  </div>
+
+  <div class="app-shell hidden" id="app-shell">
+    <header>
+      <div class="logo">
+        <div class="mark">A&G</div>
+        <div class="title">
+          <h1>Alitas & Grill</h1>
+          <span>Operación diaria y ventas</span>
+        </div>
+      </div>
+      <div class="clock" id="clock">
+        <span class="dot" aria-hidden="true"></span>
+        <span>--:--:--</span>
+      </div>
+      <div class="role-pill" id="session-user">Sesión cerrada</div>
+      <button class="logout" id="logout-btn">Cerrar sesión</button>
+    </header>
+
+    <section class="card" id="quick-card">
+      <h2>Accesos rápidos</h2>
+      <div class="stats">
+        <div class="stat-tile">
+          <span>Pendientes evidencias</span>
+          <strong id="pending-evidences">0</strong>
+        </div>
+        <div class="stat-tile">
+          <span>Pedidos hoy</span>
+          <strong id="orders-today">0</strong>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <button id="go-activities" class="btn">Registro de actividades</button>
+        <button id="go-menu" class="btn btn-outline">Menú y facturación</button>
+        <button id="go-cash" class="btn btn-outline">Cierre de caja</button>
+        <button id="go-report" class="btn btn-ghost hidden">Reporte admin</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="activities-section">
+      <h2>Registro de actividades</h2>
+      <p class="hint">Cada tarea se habilita a su hora. Sube evidencia con foto.</p>
+      <div class="tasks" id="tasks"></div>
+      <div class="cart-actions">
+        <button class="btn btn-ghost" id="back-home-activities">Volver a inicio</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="menu-section">
+      <h2>Menú y facturación</h2>
+      <p class="hint">Ingresa cédula del cliente para facturar. Selecciona productos, agrega al carrito y genera factura.</p>
+      <div class="cedula">
+        <label for="cedula-input">Cédula del cliente</label>
+        <input type="text" id="cedula-input" placeholder="Ej: 1234567890" autocomplete="off">
+        <div class="cedula-actions">
+          <button type="button" id="consumidor-final" class="btn btn-ghost">Consumidor final</button>
+          <button type="button" id="cedula-confirm" class="btn">Continuar</button>
+          <button type="button" id="cedula-reset" class="btn btn-ghost">Cambiar datos</button>
+        </div>
+        <p class="error" id="cedula-error">Documento inválido</p>
+      </div>
+      <div class="menu-grid" id="menu-grid"></div>
+      <div class="cart" id="cart-box">
+        <h3>Carrito</h3>
+        <div id="cart-items" class="cart-items"></div>
+        <div class="cart-summary">
+          <span>Total:</span>
+          <strong id="cart-total">$0.00</strong>
+        </div>
+        <div class="cart-actions">
+          <button type="button" id="cart-clear" class="btn btn-ghost">Vaciar carrito</button>
+          <button type="button" id="cart-checkout" class="btn">Generar factura</button>
+        </div>
+        <div id="invoice" class="invoice"></div>
+      </div>
+      <div class="cart-actions" id="menu-actions">
+        <button id="go-history" class="btn btn-outline">Ver historial de facturas</button>
+        <button id="back-home-menu" class="btn btn-ghost">Volver a inicio</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="cash-section">
+      <h2>Cierre de caja</h2>
+      <p class="hint">Revisa cuánto deberías tener en caja según las ventas del día.</p>
+      <div class="cash-grid">
+        <div class="cash-tile">
+          <span>Total vendido hoy</span>
+          <strong id="cash-total">$0.00</strong>
+        </div>
+        <div class="cash-tile">
+          <span>Pedidos hoy</span>
+          <strong id="cash-count">0</strong>
+        </div>
+      </div>
+      <div class="cash-inputs">
+        <label for="cash-actual">Efectivo contado en caja</label>
+        <input type="number" id="cash-actual" placeholder="0.00" min="0" step="0.01">
+        <button class="btn" id="cash-calc">Calcular diferencia</button>
+      </div>
+      <div class="cash-diff" id="cash-diff">Diferencia: $0.00</div>
+      <div class="cart-actions">
+        <button class="btn btn-outline" id="cash-back">Volver a accesos</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="history-section">
+      <h2>Historial de facturas</h2>
+      <p class="hint">Ver y editar (registra versión editada)</p>
+      <div class="invoice-history">
+        <div id="orders-list" class="orders-list"></div>
+      </div>
+      <div class="cart-actions">
+        <button class="btn btn-outline" id="back-home-history">Volver a accesos</button>
+        <button class="btn btn-ghost" id="back-menu-history">Volver a menú</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="admin-section">
+      <h2>Reporte administrativo</h2>
+      <p class="hint">Resumen dinámico de ventas y cumplimiento.</p>
+      <div class="stats admin-stats">
+        <div class="stat-tile">
+          <span>Total vendido hoy</span>
+          <strong id="admin-total">$0.00</strong>
+        </div>
+        <div class="stat-tile">
+          <span>Pedidos hoy</span>
+          <strong id="admin-orders">0</strong>
+        </div>
+        <div class="stat-tile">
+          <span>Ticket promedio</span>
+          <strong id="admin-ticket">$0.00</strong>
+        </div>
+        <div class="stat-tile">
+          <span>Cumplimiento tareas</span>
+          <strong id="admin-compliance">0%</strong>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h3>Ventas por hora</h3>
+          <div id="admin-hour-bars" class="bar-list"></div>
+        </div>
+        <div class="admin-card">
+          <h3>Estado de tareas</h3>
+          <p class="hint" id="admin-tasks-summary">Sin datos de hoy.</p>
+          <div id="admin-tasks-list" class="pill-list"></div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <h3>Evidencias por fecha</h3>
+            <input type="date" id="admin-evid-date">
+          </div>
+          <div id="admin-evid-list" class="evid-list"></div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <h3>Ventas por fecha</h3>
+            <input type="date" id="admin-sales-date">
+          </div>
+          <div id="admin-sales-list" class="sales-list"></div>
+        </div>
+        <div class="admin-card">
+          <h3>Inventario y rotación</h3>
+          <p class="hint">Basado en lo vendido; ayuda a ver qué rota más.</p>
+          <div id="admin-inventory" class="pill-list"></div>
+        </div>
+      </div>
+      <div class="cart-actions">
+        <button class="btn btn-outline" id="back-home-admin">Volver a accesos</button>
+      </div>
+    </section>
+
+    <div class="modal-backdrop hidden" id="pin-modal">
+      <div class="modal-card">
+        <h3>PIN de caja</h3>
+        <p class="hint">Solo personal autorizado. Ingresa el PIN (1 al 5).</p>
+        <input type="password" id="pin-input" inputmode="numeric" maxlength="5" placeholder="*****" autocomplete="off">
+        <div class="modal-actions">
+          <button class="btn-ghost" type="button" id="pin-cancel">Cancelar</button>
+          <button class="btn" type="button" id="pin-submit">Ingresar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
